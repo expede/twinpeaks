@@ -1,0 +1,320 @@
+{
+  "4": {
+    "alex, no adoption": {
+      "commits": 2096258,
+      "fragments": 131035,
+      "fragment_bytes": 48157691,
+      "fragment_proofs": 346770,
+      "fragment_sigs": 346770,
+      "persisted_bytes": 36410850,
+      "rebuilt": 131035,
+      "single_bytes": 243.91163332306104,
+      "single_max": 591,
+      "fork_bytes": 356.550806026414,
+      "fork_max": 1130,
+      "fork_exposed": 7.737277482548426,
+      "verified": 654558,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 6,
+        "nanos": 26249614
+      },
+      "verify": {
+        "secs": 40,
+        "nanos": 369218530
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "alex, tiered τ=10": {
+      "commits": 2096258,
+      "fragments": 131035,
+      "fragment_bytes": 48016977,
+      "fragment_proofs": 345194,
+      "fragment_sigs": 345194,
+      "persisted_bytes": 36245370,
+      "rebuilt": 131035,
+      "single_bytes": 244.3229537069458,
+      "single_max": 591,
+      "fork_bytes": 356.2235664376185,
+      "fork_max": 1062,
+      "fork_exposed": 7.749545423418272,
+      "verified": 652235,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 6,
+        "nanos": 147873490
+      },
+      "verify": {
+        "secs": 40,
+        "nanos": 417328905
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "hybrid: one log, per-peak σ": {
+      "commits": 2096258,
+      "fragments": 131035,
+      "fragment_bytes": 48043513,
+      "fragment_proofs": 344740,
+      "fragment_sigs": 344740,
+      "persisted_bytes": 36197700,
+      "rebuilt": 131035,
+      "single_bytes": 245.01734713445984,
+      "single_max": 687,
+      "fork_bytes": 356.8486064839357,
+      "fork_max": 912,
+      "fork_exposed": 7.718960332955497,
+      "verified": 651711,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 9,
+        "nanos": 863715467
+      },
+      "verify": {
+        "secs": 44,
+        "nanos": 179210380
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root": {
+      "commits": 2096258,
+      "fragments": 131035,
+      "fragment_bytes": 31799728,
+      "fragment_proofs": 131035,
+      "fragment_sigs": 131035,
+      "persisted_bytes": 15677696,
+      "rebuilt": 131035,
+      "single_bytes": 352.5476120737277,
+      "single_max": 833,
+      "fork_bytes": 426.2341324399353,
+      "fork_max": 945,
+      "fork_exposed": 15.424775896259327,
+      "verified": 385058,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 6,
+        "nanos": 184422725
+      },
+      "verify": {
+        "secs": 24,
+        "nanos": 480305632
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    }
+  },
+  "8": {
+    "alex, no adoption": {
+      "commits": 2096258,
+      "fragments": 8290,
+      "fragment_bytes": 5559679,
+      "fragment_proofs": 41075,
+      "fragment_sigs": 41075,
+      "persisted_bytes": 4312875,
+      "rebuilt": 8290,
+      "single_bytes": 359.86524315512725,
+      "single_max": 592,
+      "fork_bytes": 590.6611696377371,
+      "fork_max": 2175,
+      "fork_exposed": 116.31879937140464,
+      "verified": 65035,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 3,
+        "nanos": 602517836
+      },
+      "verify": {
+        "secs": 7,
+        "nanos": 726579923
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "alex, tiered τ=10": {
+      "commits": 2096258,
+      "fragments": 8290,
+      "fragment_bytes": 5318958,
+      "fragment_proofs": 38682,
+      "fragment_sigs": 38682,
+      "persisted_bytes": 4061610,
+      "rebuilt": 8290,
+      "single_bytes": 363.82216521772733,
+      "single_max": 592,
+      "fork_bytes": 561.5194732889908,
+      "fork_max": 1506,
+      "fork_exposed": 121.83446177714634,
+      "verified": 61338,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 3,
+        "nanos": 711635955
+      },
+      "verify": {
+        "secs": 7,
+        "nanos": 539561985
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "hybrid: one log, per-peak σ": {
+      "commits": 2096258,
+      "fragments": 8290,
+      "fragment_bytes": 5241750,
+      "fragment_proofs": 37580,
+      "fragment_sigs": 37580,
+      "persisted_bytes": 3945900,
+      "rebuilt": 8290,
+      "single_bytes": 369.3196093183107,
+      "single_max": 751,
+      "fork_bytes": 553.2850452888266,
+      "fork_max": 1112,
+      "fork_exposed": 125.39117323489029,
+      "verified": 59570,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 7,
+        "nanos": 417565510
+      },
+      "verify": {
+        "secs": 10,
+        "nanos": 655333606
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root": {
+      "commits": 2096258,
+      "fragments": 8290,
+      "fragment_bytes": 3079625,
+      "fragment_proofs": 8290,
+      "fragment_sigs": 8290,
+      "persisted_bytes": 1475776,
+      "rebuilt": 8290,
+      "single_bytes": 562.7521729319399,
+      "single_max": 961,
+      "fork_bytes": 682.5301521586259,
+      "fork_max": 1025,
+      "fork_exposed": 249.84590206010967,
+      "verified": 24841,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 765210704
+      },
+      "verify": {
+        "secs": 4,
+        "nanos": 512474514
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    }
+  },
+  "12": {
+    "alex, no adoption": {
+      "commits": 2096258,
+      "fragments": 485,
+      "fragment_bytes": 920423,
+      "fragment_proofs": 7801,
+      "fragment_sigs": 7801,
+      "persisted_bytes": 819105,
+      "rebuilt": 485,
+      "single_bytes": 450.99954252115305,
+      "single_max": 592,
+      "fork_bytes": 1903.8496725464888,
+      "fork_max": 9900,
+      "fork_exposed": 1297.0444084325254,
+      "verified": 11735,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 1,
+        "nanos": 490688779
+      },
+      "verify": {
+        "secs": 2,
+        "nanos": 886819692
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "alex, tiered τ=10": {
+      "commits": 2096258,
+      "fragments": 485,
+      "fragment_bytes": 529918,
+      "fragment_proofs": 4057,
+      "fragment_sigs": 4057,
+      "persisted_bytes": 425985,
+      "rebuilt": 485,
+      "single_bytes": 464.8045633156461,
+      "single_max": 592,
+      "fork_bytes": 959.0492786462067,
+      "fork_max": 2426,
+      "fork_exposed": 1401.0932970027247,
+      "verified": 5872,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 1,
+        "nanos": 583016826
+      },
+      "verify": {
+        "secs": 2,
+        "nanos": 596345369
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "hybrid: one log, per-peak σ": {
+      "commits": 2096258,
+      "fragments": 485,
+      "fragment_bytes": 442569,
+      "fragment_proofs": 3170,
+      "fragment_sigs": 3170,
+      "persisted_bytes": 332850,
+      "rebuilt": 485,
+      "single_bytes": 506.74495625985946,
+      "single_max": 720,
+      "fork_bytes": 757.4569009034849,
+      "fork_max": 1049,
+      "fork_exposed": 2149.4073416511305,
+      "verified": 4482,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 4,
+        "nanos": 403714313
+      },
+      "verify": {
+        "secs": 4,
+        "nanos": 700803920
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root": {
+      "commits": 2096258,
+      "fragments": 485,
+      "fragment_bytes": 241688,
+      "fragment_proofs": 485,
+      "fragment_sigs": 485,
+      "persisted_bytes": 116992,
+      "rebuilt": 485,
+      "single_bytes": 764.8089927816817,
+      "single_max": 1057,
+      "fork_bytes": 941.8722496295234,
+      "fork_max": 1282,
+      "fork_exposed": 4016.8742291696544,
+      "verified": 1455,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 55127696
+      },
+      "verify": {
+        "secs": 2,
+        "nanos": 447101388
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    }
+  }
+}

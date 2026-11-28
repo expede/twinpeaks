@@ -28,6 +28,10 @@ pub enum Policy {
     /// Each new sequence adopts every earlier commit at its first step: the
     /// smallest state, and the most re-salting.
     Full,
+    /// Hybrid, not Alex's design: one sequence spans every session (the
+    /// spike's single log, so a persistent or key-derived `K_root`), with
+    /// Alex's per-peak signing. No adoption, no re-salting.
+    OneLog,
 }
 
 impl Policy {
@@ -36,6 +40,7 @@ impl Policy {
             Self::None => "alex, no adoption".into(),
             Self::Tiered(t) => format!("alex, tiered τ={t}"),
             Self::Full => "alex, full adoption".into(),
+            Self::OneLog => "hybrid: one log, per-peak σ".into(),
         }
     }
 }
@@ -177,12 +182,22 @@ pub struct Totals {
 }
 
 /// The cost of covering a set of commits with retained peaks.
-#[derive(Clone, Copy, Debug, Default, serde::Serialize)]
+#[derive(Clone, Debug, Default, serde::Serialize)]
 pub struct Cover {
     pub material: Material,
     pub proofs: u64,
     pub sequences: u64,
     pub hidden: u64,
+    /// Hidden leaves that are in the caller's sensitive set (e.g. the commits
+    /// a fork cuts): the witness reveals how many there are.
+    pub exposed: u64,
+    /// The chosen `(sequence, peak)` pairs, in choice order.
+    #[serde(skip)]
+    pub chosen: Vec<(usize, Peak)>,
+    /// Per chosen peak: whether its proof reveals the wider `reveal` set
+    /// (see [`Model::cover_revealing`]) rather than only the target.
+    #[serde(skip)]
+    pub reveal_wide: Vec<bool>,
 }
 
 pub struct Model {
@@ -228,7 +243,7 @@ impl Model {
 
     /// End the current session; the next commit starts a new sequence.
     pub fn new_session(&mut self) {
-        if self.current().is_empty() {
+        if self.current().is_empty() || self.policy == Policy::OneLog {
             return;
         }
 
@@ -260,7 +275,7 @@ impl Model {
     /// Commits to adopt before the next own commit, in causal order.
     fn choose_adoption(&mut self) -> Vec<u64> {
         match self.policy {
-            Policy::None => Vec::new(),
+            Policy::None | Policy::OneLog => Vec::new(),
             Policy::Full => {
                 if self.current().is_empty() {
                     (0..self.gids).collect()
@@ -295,7 +310,8 @@ impl Model {
     }
 
     /// One step: adopt per the policy, then append the next own commit.
-    pub fn commit(&mut self) {
+    /// Returns the adopted commits, in leaf order.
+    pub fn commit(&mut self) -> Vec<u64> {
         let adopted = self.choose_adoption();
         let gid = self.gids;
         let n_before = self.current().n;
@@ -341,6 +357,7 @@ impl Model {
         self.totals.update += step;
         self.totals.update_elided += Material { digests: 0, ..step };
         self.gids += 1;
+        adopted
     }
 
     /// The sequence whose session wrote `gid`.
@@ -364,21 +381,62 @@ impl Model {
 
     /// Cover `target` with active peaks, best ratio of newly covered commits
     /// per byte first (spec §8.2 step 2). Each chosen peak reveals every target
-    /// commit under it. `wide` keeps peak seeds (non-redacting).
-    pub fn cover(&self, target: &IntervalSet, wide: bool) -> Cover {
+    /// commit under it. `wide` keeps peak seeds (non-redacting). Hidden leaves
+    /// in `sensitive` are counted in [`Cover::exposed`].
+    pub fn cover(
+        &self,
+        target: &IntervalSet,
+        wide: bool,
+        sensitive: Option<&IntervalSet>,
+    ) -> Cover {
+        self.cover_impl(target, wide, sensitive, None)
+    }
+
+    /// Cover `target` with redacted slices, where each proof may also reveal
+    /// any commit in `reveal` (a superset the recipient already holds, such as
+    /// the rest of a fork's kept history) when that is cheaper: revealing
+    /// costs salt openings, hiding costs digests.
+    pub fn cover_revealing(
+        &self,
+        target: &IntervalSet,
+        reveal: &IntervalSet,
+        sensitive: &IntervalSet,
+    ) -> Cover {
+        self.cover_impl(target, false, Some(sensitive), Some(reveal))
+    }
+
+    fn cover_impl(
+        &self,
+        target: &IntervalSet,
+        wide: bool,
+        sensitive: Option<&IntervalSet>,
+        reveal: Option<&IntervalSet>,
+    ) -> Cover {
         let Some(&(first, _)) = target.as_slice().first() else {
             return Cover::default();
         };
 
-        let options: Vec<(usize, PeakCost, IntervalSet)> = self
+        let options: Vec<(usize, Peak, PeakCost, IntervalSet, bool)> = self
             .candidates(first)
             .into_iter()
             .filter_map(|(s, p)| {
                 let seq = &self.seqs[s];
                 let covers = seq.gids(p).intersect(target);
                 (!covers.is_empty()).then(|| {
-                    let cost = peak_proof(p, &seq.revealed(p, target), wide);
-                    (s, cost, covers)
+                    let narrow = peak_proof(p, &seq.revealed(p, target), wide);
+                    let (cost, reveal_wide) = match reveal {
+                        Some(rv) => {
+                            let broad = peak_proof(p, &seq.revealed(p, rv), wide);
+                            if broad.material.framed() < narrow.material.framed() {
+                                (broad, true)
+                            } else {
+                                (narrow, false)
+                            }
+                        }
+
+                        None => (narrow, false),
+                    };
+                    (s, p, cost, covers, reveal_wide)
                 })
             })
             .collect();
@@ -392,7 +450,7 @@ impl Model {
                 .iter()
                 .enumerate()
                 .filter(|(i, _)| !taken[*i])
-                .map(|(i, (_, cost, covers))| {
+                .map(|(i, (_, _, cost, covers, _))| {
                     let gain = covers.intersect(&uncovered).measure();
                     (i, gain as f64 / cost.material.framed() as f64, gain)
                 })
@@ -403,11 +461,16 @@ impl Model {
             };
 
             taken[i] = true;
-            let (s, cost, covers) = &options[i];
+            let (s, p, cost, covers, reveal_wide) = &options[i];
             uncovered = uncovered.minus(covers);
             out.material += cost.material;
             out.proofs += 1;
             out.hidden += cost.hidden;
+            if let Some(sens) = sensitive {
+                out.exposed += self.seqs[*s].gids(*p).intersect(sens).measure();
+            }
+            out.chosen.push((*s, *p));
+            out.reveal_wide.push(*reveal_wide);
             used.insert(*s);
         }
 
@@ -468,6 +531,7 @@ impl Model {
                 out.material += cost.material;
                 out.proofs += 1;
                 out.hidden += cost.hidden;
+                out.exposed += cost.hidden;
                 used.insert(s);
             }
         }
@@ -478,7 +542,7 @@ impl Model {
 
     /// Cheapest single-commit proof for `gid` from the active peaks.
     pub fn single(&self, gid: u64) -> Material {
-        self.cover(&IntervalSet::single(gid, gid + 1), true)
+        self.cover(&IntervalSet::single(gid, gid + 1), true, None)
             .material
     }
 }

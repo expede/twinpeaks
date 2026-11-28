@@ -18,7 +18,7 @@ cargo bench                                   # CPU (criterion)
 |-----------------------|-------------------------------------------------------------------------------------------------|------------------------------------------------------------------------|
 | Log                   | One sequence per writer (process). A new session is a new sequence with a fresh random `K_root` | One log per (device signer, document), spanning sessions               |
 | Signatures            | One σ per newly completed peak. Peaks are never bagged                                          | One σ per commit over the bagged root. The previous σ is discarded     |
-| Index                 | MMR peaks, each signed separately                                                               | MMR over all but the newest 2 leaves (lag 2), tops bagged oldest first |
+| Index                 | MMR peaks, each signed separately                                                               | The same MMR peaks, bagged oldest first under one σ (lag 0; the spike proposed lag 2, kept as a parameter) |
 | Salts                 | GGM tree per sequence, fresh random root, never persisted                                       | One GGM tree over 2^64 positions, root = `KDF(sk, "salt-root", doc)`   |
 | Cross-session merging | Adoption: a new sequence re-salts older commits under its own root (§6.5)                       | Not needed: one log                                                    |
 | Concurrent writers    | Many per key, no coordination                                                                   | One per (device, document), by lock or a certified per-process subkey  |

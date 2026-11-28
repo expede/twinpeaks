@@ -9,8 +9,11 @@ use std::{collections::BTreeMap, fs, time::Instant};
 
 use twinpeaks_compare::{
     alex::{Model, Policy},
+    concrete::fork_plan,
     cost::Material,
+    index::View,
     interval::IntervalSet,
+    layouts::{self, Signing, proof_bytes},
     rng::Rng,
     single_root,
     workload::{SCENARIOS, Scenario, fragment_ends},
@@ -21,25 +24,40 @@ const LEVELS: [u32; 3] = [4, 8, 12];
 const KS_BACK: [u64; 8] = [0, 1, 2, 3, 10, 100, 1_000, 10_000];
 const FORK_MISSING: [u64; 5] = [1, 10, 100, 1_000, 10_000];
 
-const SCHEMES: [Scheme; 5] = [
+const SCHEMES: [Scheme; 15] = [
     Scheme::Alex(Policy::None),
     Scheme::Alex(Policy::Tiered(8)),
     Scheme::Alex(Policy::Tiered(10)),
     Scheme::Alex(Policy::Full),
-    Scheme::SingleRoot,
+    Scheme::Alex(Policy::OneLog),
+    Scheme::SingleRoot(0),
+    Scheme::SingleRoot(1),
+    Scheme::SingleRoot(2),
+    Scheme::Generic(layouts::INDEX_SCHEMES[0]),
+    Scheme::Generic(layouts::INDEX_SCHEMES[1]),
+    Scheme::Generic(layouts::INDEX_SCHEMES[2]),
+    Scheme::Generic(layouts::INDEX_SCHEMES[3]),
+    Scheme::Generic(layouts::INDEX_SCHEMES[4]),
+    Scheme::Generic(layouts::INDEX_SCHEMES[5]),
+    Scheme::Generic(layouts::INDEX_SCHEMES[6]),
 ];
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Scheme {
     Alex(Policy),
-    SingleRoot,
+    /// With this lag (default 0; the spike proposed 2).
+    SingleRoot(u64),
+    /// Any index and signing, through the generic engine (skew lists).
+    Generic(layouts::Scheme),
 }
 
 impl Scheme {
     fn label(&self) -> String {
         match self {
             Self::Alex(p) => p.label(),
-            Self::SingleRoot => "single root".into(),
+            Self::SingleRoot(0) => "single root".into(),
+            Self::SingleRoot(lag) => format!("single root, lag {lag}"),
+            Self::Generic(g) => g.label(),
         }
     }
 }
@@ -64,6 +82,65 @@ struct RunResult {
     fork: BTreeMap<u64, f64>,
     /// Missing commits → how many missing commits the witness reveals the count of.
     fork_exposed: BTreeMap<u64, f64>,
+    /// Fragment level → witnesses given stored fragment proofs (length-weighted).
+    frag: BTreeMap<u32, FragWitness>,
+}
+
+/// Witnesses when fragments already carry their proofs (Sedimentree).
+#[derive(Clone, Copy, Debug, Default, serde::Serialize)]
+struct FragWitness {
+    /// A commit proved against its own fragment's stored σ / peaks.
+    single: f64,
+    single_max: f64,
+    /// A fork cutting inside a fragment: the proof of its kept part. Fragments
+    /// wholly kept reuse their stored proofs, so this is the whole witness.
+    fork: f64,
+    fork_max: f64,
+    /// Commits cut from the straddling fragment whose count the witness reveals.
+    fork_exposed: f64,
+}
+
+/// Length-weighted accumulator for [`FragWitness`].
+#[derive(Clone, Copy, Debug, Default)]
+struct FragAcc {
+    w: f64,
+    fork_w: f64,
+    out: FragWitness,
+}
+
+impl FragAcc {
+    fn add(&mut self, len: u64, single: Material, fork: Option<(Material, u64)>) {
+        let l = len as f64;
+        self.w += l;
+        self.out.single += l * single.framed() as f64;
+        self.out.single_max = self.out.single_max.max(single.framed() as f64);
+        if let Some((f, exposed)) = fork {
+            self.fork_w += l;
+            self.out.fork += l * f.framed() as f64;
+            self.out.fork_max = self.out.fork_max.max(f.framed() as f64);
+            self.out.fork_exposed += l * exposed as f64;
+        }
+    }
+
+    fn finish(self) -> FragWitness {
+        FragWitness {
+            single: self.out.single / self.w.max(1.0),
+            single_max: self.out.single_max,
+            fork: self.out.fork / self.fork_w.max(1.0),
+            fork_max: self.out.fork_max,
+            fork_exposed: self.out.fork_exposed / self.fork_w.max(1.0),
+        }
+    }
+}
+
+/// The commit to prove and the cut to make inside fragment `[s, e]`, the same
+/// for every scheme: `(g, Some(c))` keeps `[s, c)` with `s < c <= e`.
+fn picks(s: u64, e: u64) -> (u64, Option<u64>) {
+    let mut rng = Rng::new(s.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ e);
+    let len = e - s + 1;
+    let g = s + rng.next_u64() % len;
+    let c = (len >= 2).then(|| s + 1 + rng.next_u64() % (len - 1));
+    (g, c)
 }
 
 fn run(
@@ -80,14 +157,14 @@ fn run(
     };
 
     // Fragment ends as a per-level cursor over commit indices.
-    let mut next: BTreeMap<u32, (usize, u64, Material, u64)> = LEVELS
+    let mut next: BTreeMap<u32, (usize, u64, Material, u64, FragAcc)> = LEVELS
         .iter()
-        .map(|&l| (l, (0, 0, Material::default(), 0)))
+        .map(|&l| (l, (0, 0, Material::default(), 0, FragAcc::default())))
         .collect();
     let skip_level = |l: u32| sc.name == "bot" && l < 12;
 
     match scheme {
-        Scheme::SingleRoot => {
+        Scheme::SingleRoot(lag) => {
             for (&l, ends) in ends {
                 if skip_level(l) {
                     continue;
@@ -95,10 +172,19 @@ fn run(
 
                 let mut start = 0;
                 let mut total = Material::default();
+                let mut acc = FragAcc::default();
                 for &e in ends {
-                    total += single_root::shape(e + 1, start, e + 1);
+                    total += single_root::shape_lag(e + 1, start, e + 1, lag);
+                    let (g, c) = picks(start, e);
+                    acc.add(
+                        e + 1 - start,
+                        single_root::shape_lag(e + 1, g, g + 1, lag),
+                        c.map(|c| (single_root::shape_lag(e + 1, start, c, lag), e + 1 - c)),
+                    );
                     start = e + 1;
                 }
+
+                r.frag.insert(l, acc.finish());
 
                 r.fragment_bytes_per_commit
                     .insert(l, total.framed() as f64 / n as f64);
@@ -113,13 +199,81 @@ fn run(
             for k in KS_BACK.into_iter().filter(|&k| k < n) {
                 let i = n - 1 - k;
                 r.single
-                    .insert(k, single_root::shape(n, i, i + 1).framed() as f64);
+                    .insert(k, single_root::shape_lag(n, i, i + 1, lag).framed() as f64);
             }
 
             for k in FORK_MISSING.into_iter().filter(|&k| k < n) {
                 r.fork
-                    .insert(k, single_root::shape(n, 0, n - k).framed() as f64);
+                    .insert(k, single_root::shape_lag(n, 0, n - k, lag).framed() as f64);
                 r.fork_exposed.insert(k, k as f64);
+            }
+        }
+
+        Scheme::Generic(g) => {
+            // Byte counts as `Material` with everything in the header, so
+            // `framed()` returns them unchanged.
+            let mat = |b: u64| Material {
+                header: b,
+                ..Material::default()
+            };
+            let plan_bytes = |n: u64, s: u64, c: u64| -> (u64, u64) {
+                let view = View::new(g.layout, n);
+                fork_plan(g, n, s, c)
+                    .into_iter()
+                    .map(|(top, a, b)| match top {
+                        None => (proof_bytes(&view, view.root(), Signing::Bag, a, b), n - c),
+                        Some(t) => (
+                            proof_bytes(&view, t, Signing::PerTop, a, b),
+                            view.range(t).1.saturating_sub(c),
+                        ),
+                    })
+                    .fold((0, 0), |(b, x), (b2, x2)| (b + b2, x + x2))
+            };
+            for (&l, ends) in ends {
+                if skip_level(l) {
+                    continue;
+                }
+
+                let (mut start, mut total, mut sigs) = (0, 0u64, 0u64);
+                let mut acc = FragAcc::default();
+                for &e in ends {
+                    let (b, s) = layouts::range_bytes(g, e + 1, start, e + 1);
+                    total += b;
+                    sigs += s;
+                    let (gg, c) = picks(start, e);
+                    acc.add(
+                        e + 1 - start,
+                        mat(layouts::range_bytes(g, e + 1, gg, gg + 1).0),
+                        c.map(|c| {
+                            let (b, x) = plan_bytes(e + 1, start, c);
+                            (mat(b), x)
+                        }),
+                    );
+                    start = e + 1;
+                }
+
+                r.frag.insert(l, acc.finish());
+                r.fragment_bytes_per_commit
+                    .insert(l, total as f64 / n as f64);
+                r.fragment_sigs_per_fragment
+                    .insert(l, sigs as f64 / ends.len().max(1) as f64);
+            }
+
+            r.holder_state = layouts::holder_state(g, n) as f64;
+            r.holder_sequences = 1.0;
+            r.sigs_per_commit = 1.0;
+            r.update_per_commit = layouts::commit_update(g) as f64;
+            r.update_elided_per_commit = r.update_per_commit;
+            for k in KS_BACK.into_iter().filter(|&k| k < n) {
+                let i = n - 1 - k;
+                r.single
+                    .insert(k, layouts::range_bytes(g, n, i, i + 1).0 as f64);
+            }
+
+            for k in FORK_MISSING.into_iter().filter(|&k| k < n) {
+                let (b, x) = plan_bytes(n, 0, n - k);
+                r.fork.insert(k, b as f64);
+                r.fork_exposed.insert(k, x as f64);
             }
         }
 
@@ -130,14 +284,22 @@ fn run(
                 for _ in 0..len {
                     m.commit();
                     let gid = m.commits() - 1;
-                    for (&l, (cursor, start, total, frags)) in next.iter_mut() {
+                    for (&l, (cursor, start, total, frags, acc)) in next.iter_mut() {
                         if skip_level(l) || ends[&l].get(*cursor) != Some(&gid) {
                             continue;
                         }
 
                         let target = IntervalSet::single(*start, gid + 1);
-                        let c = m.cover(&target, true);
+                        let c = m.cover(&target, true, None);
                         *total += c.material;
+                        let (g, cut) = picks(*start, gid);
+                        let fork = cut.map(|cut| {
+                            let cut_set = IntervalSet::single(cut, u64::MAX);
+                            let kept = IntervalSet::single(*start, cut);
+                            let f = m.cover(&kept, false, Some(&cut_set));
+                            (f.material, f.exposed)
+                        });
+                        acc.add(gid + 1 - *start, m.single(g), fork);
                         *frags += 1;
                         *start = gid + 1;
                         *cursor += 1;
@@ -145,11 +307,12 @@ fn run(
                 }
             }
 
-            for (&l, (_, _, total, frags)) in &next {
+            for (&l, (_, _, total, frags, acc)) in &next {
                 if skip_level(l) {
                     continue;
                 }
 
+                r.frag.insert(l, acc.finish());
                 r.fragment_bytes_per_commit
                     .insert(l, total.framed() as f64 / n as f64);
                 r.fragment_sigs_per_fragment
@@ -208,6 +371,23 @@ fn mean(rs: &[RunResult]) -> RunResult {
         single: avg_map(&|r| &r.single),
         fork: avg_map(&|r| &r.fork),
         fork_exposed: avg_map(&|r| &r.fork_exposed),
+        frag: rs[0]
+            .frag
+            .keys()
+            .map(|&l| {
+                let f = |g: &dyn Fn(&FragWitness) -> f64| {
+                    rs.iter().map(|r| g(&r.frag[&l])).sum::<f64>() / c
+                };
+                let w = FragWitness {
+                    single: f(&|x| x.single),
+                    single_max: f(&|x| x.single_max),
+                    fork: f(&|x| x.fork),
+                    fork_max: f(&|x| x.fork_max),
+                    fork_exposed: f(&|x| x.fork_exposed),
+                };
+                (l, w)
+            })
+            .collect(),
     }
 }
 
@@ -301,6 +481,30 @@ fn main() {
                     format!("{:.2}", r.fragment_sigs_per_fragment[&l])
                 }));
             }
+        }
+
+        for &l in any.frag.keys() {
+            rows.push(row(&format!("via fragment σ, 2^{l}: one commit"), &|r| {
+                format!(
+                    "{} (max {})",
+                    bytes(r.frag[&l].single),
+                    bytes(r.frag[&l].single_max)
+                )
+            }));
+            rows.push(row(
+                &format!("via fragment σ, 2^{l}: fork witness"),
+                &|r| {
+                    format!(
+                        "{} (max {})",
+                        bytes(r.frag[&l].fork),
+                        bytes(r.frag[&l].fork_max)
+                    )
+                },
+            ));
+            rows.push(row(
+                &format!("via fragment σ, 2^{l}: cut count exposed"),
+                &|r| format!("{:.0}", r.frag[&l].fork_exposed),
+            ));
         }
 
         for &k in any.single.keys() {

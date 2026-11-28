@@ -5,9 +5,12 @@
 //! - Leaf `ℓ_i = H_leaf(d_i ‖ salt_i)`. Salts come from one GGM tree over
 //!   2^64 positions whose root seed is `KDF(sk, "salt-root", doc)`, so no salt
 //!   secret is persisted and leaves never change (no re-salting).
-//! - Index: an MMR over all but the newest [`LAG`] leaves. The _tops_ (MMR
-//!   peaks, then the lag leaves as height-0 peaks) are bagged oldest first:
-//!   `B_1 = H(T_0, T_1)`, `B_j = H(B_{j-1}, T_j)`.
+//! - Index: an MMR whose peaks (the _tops_) are bagged oldest first:
+//!   `B_1 = H(T_0, T_1)`, `B_j = H(B_{j-1}, T_j)`. The spike proposed a lag of
+//!   2 (the newest two leaves kept out of the MMR as singleton tops, to make
+//!   proofs of the newest commits cheap). Measured against fragment-anchored
+//!   witnesses, lag 0 is smaller in every case, so it is the default
+//!   ([`LAG`]); the lag stays a parameter for comparison.
 //! - One Ed25519 signature per commit over `H(vk ‖ doc ‖ n ‖ root)`. It covers
 //!   the whole log, so holders keep only the latest.
 //! - A holder's salt state is the prefix cover of `[0, n)`: `popcount(n)` seeds.
@@ -24,15 +27,21 @@ use twinpeaks::{
 
 use crate::cost::{INDEX, Material, cover_len};
 
-/// Newest leaves kept out of the MMR as singleton tops.
-pub const LAG: u64 = 2;
+/// Newest leaves kept out of the MMR as singleton tops. With 0, the tops are
+/// exactly the MMR peaks (the same peaks twinpeaks signs one by one).
+pub const LAG: u64 = 0;
 
 const SIGN_CONTEXT: &str = "twin-peaks/v1 sign";
 const SALT_ROOT_CONTEXT: &str = "twin-peaks/v1 salt-root";
 
 /// The tops of the bag after `n` leaves, oldest first.
 pub fn tops(n: u64) -> Vec<Peak> {
-    let a = n.saturating_sub(LAG);
+    tops_lag(n, LAG)
+}
+
+/// [`tops`] with the newest `lag` leaves kept out of the MMR.
+pub fn tops_lag(n: u64, lag: u64) -> Vec<Peak> {
+    let a = n.saturating_sub(lag);
     let mut out: Vec<Peak> = peaks(a).as_slice().to_vec();
     out.extend((a..n).map(|i| Peak {
         height: 0,
@@ -45,8 +54,13 @@ pub fn tops(n: u64) -> Vec<Peak> {
 /// `n` leaves: digests, salt seeds and one signature. `framed` adds `n`, `a`
 /// and the range length.
 pub fn shape(n: u64, a: u64, b: u64) -> Material {
+    shape_lag(n, a, b, LAG)
+}
+
+/// [`shape`] for a log with lag `lag`.
+pub fn shape_lag(n: u64, a: u64, b: u64, lag: u64) -> Material {
     assert!(a < b && b <= n, "range [{a}, {b}) outside [0, {n})");
-    let tops = tops(n);
+    let tops = tops_lag(n, lag);
     let j0 = tops.iter().position(|t| t.end_excl() > a).expect("a < n");
     let j1 = tops.iter().rposition(|t| t.start < b).expect("b > 0");
 
@@ -128,13 +142,13 @@ impl Log {
     }
 
     /// The bagged root after the first `n` leaves (any `n <= len`).
-    pub fn root(&self, n: u64) -> NodeHash {
-        fold(tops(n).into_iter().map(|t| self.node(t)))
+    pub fn root(&self, n: u64, lag: u64) -> NodeHash {
+        fold(tops_lag(n, lag).into_iter().map(|t| self.node(t)))
     }
 
     /// The digests of [`RangeProof`] for `[a, b)` against `root(n)`.
-    pub fn prove(&self, n: u64, a: u64, b: u64) -> (Option<NodeHash>, Vec<NodeHash>) {
-        let tops = tops(n);
+    pub fn prove(&self, n: u64, a: u64, b: u64, lag: u64) -> (Option<NodeHash>, Vec<NodeHash>) {
+        let tops = tops_lag(n, lag);
         let j0 = tops.iter().position(|t| t.end_excl() > a).expect("a < n");
         let j1 = tops.iter().rposition(|t| t.start < b).expect("b > 0");
         let left = (j0 > 0).then(|| fold(tops[..j0].iter().map(|&t| self.node(t))));
@@ -169,14 +183,14 @@ pub fn message(vk: &[u8; 32], doc: &[u8; 32], n: u64, root: &NodeHash) -> [u8; 3
 /// GGM seeds along the path to the current leaf, so each append costs about
 /// two seed derivations (as in twinpeaks' writer frontier).
 #[derive(Clone, Debug)]
-struct SaltPath {
+pub(crate) struct SaltPath {
     /// `path[h]` is the seed of the height-`h` block containing `pos`.
     path: [Seed; 65],
     pos: u64,
 }
 
 impl SaltPath {
-    fn new(root: Seed) -> Self {
+    pub(crate) fn new(root: Seed) -> Self {
         let mut path = [Seed([0; 16]); 65];
         path[64] = root;
         let mut s = Self { path, pos: 0 };
@@ -197,10 +211,25 @@ impl SaltPath {
         }
     }
 
-    fn advance(&mut self) {
+    /// The salt of the current leaf.
+    pub(crate) fn leaf(&self) -> Seed {
+        self.path[0]
+    }
+
+    pub(crate) fn advance(&mut self) {
         self.pos += 1;
         self.descend(self.pos.trailing_zeros() as u8);
     }
+}
+
+/// The GGM root of a (signer, document) log: `KDF(sk, "salt-root", doc)`.
+pub fn salt_root(sk: &SigningKey, doc: &[u8; 32]) -> Seed {
+    let mut kdf = blake3::Hasher::new_derive_key(SALT_ROOT_CONTEXT);
+    kdf.update(sk.as_bytes());
+    kdf.update(doc);
+    let mut root = [0u8; 16];
+    root.copy_from_slice(&kdf.finalize().as_bytes()[..16]);
+    Seed(root)
 }
 
 /// What a writer emits per commit.
@@ -220,19 +249,20 @@ pub struct Writer {
     salt_root: Seed,
     salts: SaltPath,
     log: Log,
+    lag: u64,
     /// Every σ so far, for building proofs against older roots (benches and
     /// fragments). A real writer keeps only the latest.
     sigs: Vec<Signature>,
 }
 
 impl Writer {
+    /// A writer with the default lag ([`LAG`]).
     pub fn new(sk: SigningKey, doc: [u8; 32]) -> Self {
-        let mut kdf = blake3::Hasher::new_derive_key(SALT_ROOT_CONTEXT);
-        kdf.update(sk.as_bytes());
-        kdf.update(&doc);
-        let mut root = [0u8; 16];
-        root.copy_from_slice(&kdf.finalize().as_bytes()[..16]);
-        let salt_root = Seed(root);
+        Self::with_lag(sk, doc, LAG)
+    }
+
+    pub fn with_lag(sk: SigningKey, doc: [u8; 32], lag: u64) -> Self {
+        let salt_root = salt_root(&sk, &doc);
         Self {
             vk: sk.verifying_key().to_bytes(),
             sk,
@@ -240,6 +270,7 @@ impl Writer {
             salt_root,
             salts: SaltPath::new(salt_root),
             log: Log::default(),
+            lag,
             sigs: Vec::new(),
         }
     }
@@ -250,6 +281,10 @@ impl Writer {
 
     pub fn doc(&self) -> [u8; 32] {
         self.doc
+    }
+
+    pub fn lag(&self) -> u64 {
+        self.lag
     }
 
     pub fn log(&self) -> &Log {
@@ -273,7 +308,7 @@ impl Writer {
         let salt = self.salts.path[0];
         self.log.push(hash_leaf(&d, &salt));
         let n = i + 1;
-        let msg = message(&self.vk, &self.doc, n, &self.log.root(n));
+        let msg = message(&self.vk, &self.doc, n, &self.log.root(n, self.lag));
         let signature = Signature(self.sk.sign(&msg).to_bytes());
         self.sigs.push(signature);
         CommitOutput {
@@ -285,7 +320,7 @@ impl Writer {
 
     /// A proof of `[a, b)` against the σ the writer made at `n`.
     pub fn prove(&self, n: u64, a: u64, b: u64) -> RangeProof {
-        let (left, hashes) = self.log.prove(n, a, b);
+        let (left, hashes) = self.log.prove(n, a, b, self.lag);
         RangeProof {
             n,
             start: a,
@@ -331,10 +366,12 @@ pub enum VerifyError {
     BadSignature,
 }
 
-/// Stateless verification of `digests` at `[proof.start, ..)`.
+/// Stateless verification of `digests` at `[proof.start, ..)` for a log with
+/// lag `lag` (a protocol constant, not carried in the proof).
 pub fn verify(
     vk: &[u8; 32],
     doc: &[u8; 32],
+    lag: u64,
     proof: &RangeProof,
     digests: &[Digest],
 ) -> Result<(), VerifyError> {
@@ -360,7 +397,7 @@ pub fn verify(
         return Err(VerifyError::Malformed);
     }
 
-    let tops = tops(n);
+    let tops = tops_lag(n, lag);
     let j0 = tops
         .iter()
         .position(|t| t.end_excl() > a)
@@ -427,17 +464,19 @@ pub struct Holder {
     vk: [u8; 32],
     doc: [u8; 32],
     log: Log,
+    lag: u64,
     /// Seeds of `cover(0, n)`, tallest first.
     cover: Vec<(Peak, Seed)>,
     signature: Option<Signature>,
 }
 
 impl Holder {
-    pub fn new(vk: [u8; 32], doc: [u8; 32]) -> Self {
+    pub fn new(vk: [u8; 32], doc: [u8; 32], lag: u64) -> Self {
         Self {
             vk,
             doc,
             log: Log::default(),
+            lag,
             cover: Vec::new(),
             signature: None,
         }
@@ -477,7 +516,7 @@ impl Holder {
 
         let salt = derive_subseed(block.height, block.start, update.block_seed, 0, i);
         self.log.push(hash_leaf(&d, &salt));
-        let msg = message(&self.vk, &self.doc, n, &self.log.root(n));
+        let msg = message(&self.vk, &self.doc, n, &self.log.root(n, self.lag));
         let key = VerifyingKey::from_bytes(&self.vk).map_err(|_| VerifyError::BadSignature)?;
         key.verify_strict(
             &msg,
@@ -535,7 +574,7 @@ mod tests {
                     let proof = w.prove(n, a, b);
                     let digests = &ds[a as usize..b as usize];
                     assert_eq!(
-                        verify(&w.vk, &w.doc, &proof, digests),
+                        verify(&w.vk, &w.doc, w.lag, &proof, digests),
                         Ok(()),
                         "n={n} [{a},{b})"
                     );
@@ -551,23 +590,30 @@ mod tests {
         let proof = w.prove(13, 4, 9);
         ds[5].0[0] ^= 1;
         assert_eq!(
-            verify(&w.vk, &w.doc, &proof, &ds[4..9]),
+            verify(&w.vk, &w.doc, w.lag, &proof, &ds[4..9]),
             Err(VerifyError::BadSignature)
         );
     }
 
     #[test]
-    fn newest_and_second_newest_cost_one_and_two_digests() {
+    fn lag_two_makes_the_newest_two_cost_one_and_two_digests() {
         for n in 3..2000u64 {
-            assert_eq!(shape(n, n - 1, n).digests, 1, "n={n}");
-            assert_eq!(shape(n, n - 2, n - 1).digests, 2, "n={n}");
+            assert_eq!(shape_lag(n, n - 1, n, 2).digests, 1, "n={n}");
+            assert_eq!(shape_lag(n, n - 2, n - 1, 2).digests, 2, "n={n}");
+        }
+    }
+
+    #[test]
+    fn lag_zero_tops_are_the_mmr_peaks() {
+        for n in 1..2000u64 {
+            assert_eq!(tops(n), peaks(n).as_slice().to_vec(), "n={n}");
         }
     }
 
     #[test]
     fn holder_tracks_writer() {
         let mut w = Writer::new(SigningKey::from_bytes(&[5; 32]), [1; 32]);
-        let mut h = Holder::new(w.vk(), w.doc());
+        let mut h = Holder::new(w.vk(), w.doc(), w.lag());
         for i in 0..257 {
             let d = digest(i);
             let out = w.append(d);

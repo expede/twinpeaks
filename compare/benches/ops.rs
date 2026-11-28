@@ -167,7 +167,7 @@ fn holder_admit(c: &mut Criterion) {
     });
 
     let (w, outs, ds) = single_writer(N + BATCH);
-    let mut holder = single_root::Holder::new(w.vk(), w.doc());
+    let mut holder = single_root::Holder::new(w.vk(), w.doc(), w.lag());
     for i in 0..N as usize {
         holder.admit(ds[i], &outs[i]).expect("honest");
     }
@@ -202,7 +202,7 @@ fn partial_verify(c: &mut Criterion) {
         let proof = w.prove(N, i, i + 1);
         let d = [ds[i as usize]];
         g.bench_with_input(BenchmarkId::new("single root", k), &proof, |b, p| {
-            b.iter(|| single_root::verify(&w.vk(), &w.doc(), p, &d).expect("verifies"))
+            b.iter(|| single_root::verify(&w.vk(), &w.doc(), w.lag(), p, &d).expect("verifies"))
         });
     }
 
@@ -228,8 +228,14 @@ fn fragment_verify(c: &mut Criterion) {
     let proof = w.prove(b, a, b);
     g.bench_function("single root (exact σ)", |bch| {
         bch.iter(|| {
-            single_root::verify(&w.vk(), &w.doc(), &proof, &ds[a as usize..b as usize])
-                .expect("verifies")
+            single_root::verify(
+                &w.vk(),
+                &w.doc(),
+                w.lag(),
+                &proof,
+                &ds[a as usize..b as usize],
+            )
+            .expect("verifies")
         })
     });
     g.finish();

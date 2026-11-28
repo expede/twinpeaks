@@ -15,8 +15,12 @@
 //!   benches and by tests that pin the structural counts to real bytes.
 
 pub mod alex;
+pub mod concrete;
 pub mod cost;
+pub mod index;
 pub mod interval;
+pub mod layouts;
 pub mod rng;
 pub mod single_root;
+pub mod wire;
 pub mod workload;

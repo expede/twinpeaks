@@ -1,0 +1,944 @@
+{
+  "4": {
+    "MMR, σ per peak": {
+      "commits": 318262,
+      "fragments": 19891,
+      "fragment_bytes": 7118317,
+      "fragment_proofs": 52287,
+      "fragment_sigs": 52287,
+      "persisted_bytes": 4975318,
+      "rebuilt": 19891,
+      "single_bytes": 235.10290870939787,
+      "single_max": 611,
+      "fork_bytes": 236.3311171754424,
+      "fork_max": 594,
+      "fork_exposed": 7.74906042618312,
+      "verified": 99009,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 1,
+        "nanos": 367416210
+      },
+      "verify": {
+        "secs": 10,
+        "nanos": 835213394
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "alex, no adoption": {
+      "commits": 318262,
+      "fragments": 19891,
+      "fragment_bytes": 7286929,
+      "fragment_proofs": 52439,
+      "fragment_sigs": 52439,
+      "persisted_bytes": 5506095,
+      "rebuilt": 19891,
+      "single_bytes": 244.3664530409973,
+      "single_max": 591,
+      "fork_bytes": 250.23308212258755,
+      "fork_max": 856,
+      "fork_exposed": 7.71877118318113,
+      "verified": 99153,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 2,
+        "nanos": 886290692
+      },
+      "verify": {
+        "secs": 8,
+        "nanos": 849880626
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "alex, tiered τ=10": {
+      "commits": 318262,
+      "fragments": 19891,
+      "fragment_bytes": 7269065,
+      "fragment_proofs": 52238,
+      "fragment_sigs": 52238,
+      "persisted_bytes": 5484990,
+      "rebuilt": 19891,
+      "single_bytes": 244.92668539375597,
+      "single_max": 591,
+      "fork_bytes": 249.76870224409822,
+      "fork_max": 642,
+      "fork_exposed": 7.764569197334441,
+      "verified": 98874,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 3,
+        "nanos": 803777802
+      },
+      "verify": {
+        "secs": 11,
+        "nanos": 376700085
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "hybrid: one log, per-peak σ": {
+      "commits": 318262,
+      "fragments": 19891,
+      "fragment_bytes": 7286062,
+      "fragment_proofs": 52287,
+      "fragment_sigs": 52287,
+      "persisted_bytes": 5490135,
+      "rebuilt": 19891,
+      "single_bytes": 244.8991871448876,
+      "single_max": 622,
+      "fork_bytes": 249.66288268071352,
+      "fork_max": 642,
+      "fork_exposed": 7.74906042618312,
+      "verified": 99009,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 3,
+        "nanos": 628715983
+      },
+      "verify": {
+        "secs": 9,
+        "nanos": 120683590
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root": {
+      "commits": 318262,
+      "fragments": 19891,
+      "fragment_bytes": 5024936,
+      "fragment_proofs": 19891,
+      "fragment_sigs": 19891,
+      "persisted_bytes": 2379104,
+      "rebuilt": 19891,
+      "single_bytes": 316.99417887234347,
+      "single_max": 673,
+      "fork_bytes": 274.33247027763974,
+      "fork_max": 483,
+      "fork_exposed": 15.608074108852449,
+      "verified": 58454,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 1,
+        "nanos": 291408636
+      },
+      "verify": {
+        "secs": 9,
+        "nanos": 570740805
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root, lag 2": {
+      "commits": 318262,
+      "fragments": 19891,
+      "fragment_bytes": 4818312,
+      "fragment_proofs": 19891,
+      "fragment_sigs": 19891,
+      "persisted_bytes": 2379104,
+      "rebuilt": 19891,
+      "single_bytes": 352.74030365187326,
+      "single_max": 769,
+      "fork_bytes": 321.01488908067944,
+      "fork_max": 547,
+      "fork_exposed": 15.608074108852449,
+      "verified": 58454,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 1,
+        "nanos": 390109639
+      },
+      "verify": {
+        "secs": 10,
+        "nanos": 160269011
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root, skew (compact, bag)": {
+      "commits": 318262,
+      "fragments": 19891,
+      "fragment_bytes": 4710984,
+      "fragment_proofs": 19891,
+      "fragment_sigs": 19891,
+      "persisted_bytes": 2379104,
+      "rebuilt": 19891,
+      "single_bytes": 357.2256020144064,
+      "single_max": 1057,
+      "fork_bytes": 354.5088859254156,
+      "fork_max": 931,
+      "fork_exposed": 15.608074108852449,
+      "verified": 58454,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 1,
+        "nanos": 407972920
+      },
+      "verify": {
+        "secs": 68,
+        "nanos": 676584340
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root, skew (compact, chained)": {
+      "commits": 318262,
+      "fragments": 19891,
+      "fragment_bytes": 4710984,
+      "fragment_proofs": 19891,
+      "fragment_sigs": 19891,
+      "persisted_bytes": 2379104,
+      "rebuilt": 19891,
+      "single_bytes": 387.40472921349146,
+      "single_max": 1121,
+      "fork_bytes": 385.5172659966386,
+      "fork_max": 995,
+      "fork_exposed": 15.608074108852449,
+      "verified": 58454,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 1,
+        "nanos": 779725742
+      },
+      "verify": {
+        "secs": 79,
+        "nanos": 485364394
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root, skew (plain, bag)": {
+      "commits": 318262,
+      "fragments": 19891,
+      "fragment_bytes": 5031400,
+      "fragment_proofs": 19891,
+      "fragment_sigs": 19891,
+      "persisted_bytes": 2379104,
+      "rebuilt": 19891,
+      "single_bytes": 373.1078726896456,
+      "single_max": 1089,
+      "fork_bytes": 354.99555081665335,
+      "fork_max": 931,
+      "fork_exposed": 15.608074108852449,
+      "verified": 58454,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 1,
+        "nanos": 423815378
+      },
+      "verify": {
+        "secs": 69,
+        "nanos": 476798179
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root, skew (plain, chained)": {
+      "commits": 318262,
+      "fragments": 19891,
+      "fragment_bytes": 5031400,
+      "fragment_proofs": 19891,
+      "fragment_sigs": 19891,
+      "persisted_bytes": 2379104,
+      "rebuilt": 19891,
+      "single_bytes": 433.4661270878159,
+      "single_max": 1217,
+      "fork_bytes": 417.01231095909935,
+      "fork_max": 1059,
+      "fork_exposed": 15.608074108852449,
+      "verified": 58454,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 1,
+        "nanos": 602539441
+      },
+      "verify": {
+        "secs": 72,
+        "nanos": 682096029
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "skew, σ per tree (compact)": {
+      "commits": 318262,
+      "fragments": 19891,
+      "fragment_bytes": 7598862,
+      "fragment_proofs": 52490,
+      "fragment_sigs": 52490,
+      "persisted_bytes": 4990340,
+      "rebuilt": 19891,
+      "single_bytes": 274.4986127683341,
+      "single_max": 899,
+      "fork_bytes": 346.7117565630233,
+      "fork_max": 880,
+      "fork_exposed": 8.084585980843562,
+      "verified": 99131,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 1,
+        "nanos": 909195353
+      },
+      "verify": {
+        "secs": 9,
+        "nanos": 113430412
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "skew, σ per tree (plain)": {
+      "commits": 318262,
+      "fragments": 19891,
+      "fragment_bytes": 7919278,
+      "fragment_proofs": 52490,
+      "fragment_sigs": 52490,
+      "persisted_bytes": 4990340,
+      "rebuilt": 19891,
+      "single_bytes": 290.3808834435734,
+      "single_max": 931,
+      "fork_bytes": 348.08172232075134,
+      "fork_max": 880,
+      "fork_exposed": 8.084585980843562,
+      "verified": 99131,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 1,
+        "nanos": 823626939
+      },
+      "verify": {
+        "secs": 8,
+        "nanos": 536545506
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    }
+  },
+  "8": {
+    "MMR, σ per peak": {
+      "commits": 318262,
+      "fragments": 1214,
+      "fragment_bytes": 783124,
+      "fragment_proofs": 5595,
+      "fragment_sigs": 5595,
+      "persisted_bytes": 553854,
+      "rebuilt": 1214,
+      "single_bytes": 360.6804381432974,
+      "single_max": 611,
+      "fork_bytes": 335.9748526441192,
+      "fork_max": 826,
+      "fork_exposed": 139.96149040689974,
+      "verified": 8799,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 114373476
+      },
+      "verify": {
+        "secs": 1,
+        "nanos": 895448253
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "alex, no adoption": {
+      "commits": 318262,
+      "fragments": 1214,
+      "fragment_bytes": 799499,
+      "fragment_proofs": 5884,
+      "fragment_sigs": 5884,
+      "persisted_bytes": 617820,
+      "rebuilt": 1214,
+      "single_bytes": 363.8037249811027,
+      "single_max": 591,
+      "fork_bytes": 404.8249002880763,
+      "fork_max": 2061,
+      "fork_exposed": 131.80392360764486,
+      "verified": 9369,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 1,
+        "nanos": 699201550
+      },
+      "verify": {
+        "secs": 1,
+        "nanos": 930063848
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "alex, tiered τ=10": {
+      "commits": 318262,
+      "fragments": 1214,
+      "fragment_bytes": 779115,
+      "fragment_proofs": 5653,
+      "fragment_sigs": 5653,
+      "persisted_bytes": 593565,
+      "rebuilt": 1214,
+      "single_bytes": 365.45980985712487,
+      "single_max": 591,
+      "fork_bytes": 370.8295213151898,
+      "fork_max": 1312,
+      "fork_exposed": 137.7096320858652,
+      "verified": 8954,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 1,
+        "nanos": 761493192
+      },
+      "verify": {
+        "secs": 1,
+        "nanos": 950081959
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "hybrid: one log, per-peak σ": {
+      "commits": 318262,
+      "fragments": 1214,
+      "fragment_bytes": 779431,
+      "fragment_proofs": 5595,
+      "fragment_sigs": 5595,
+      "persisted_bytes": 587475,
+      "rebuilt": 1214,
+      "single_bytes": 371.54448408478606,
+      "single_max": 624,
+      "fork_bytes": 350.3684717750256,
+      "fork_max": 891,
+      "fork_exposed": 139.96149040689974,
+      "verified": 8799,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 2,
+        "nanos": 267934228
+      },
+      "verify": {
+        "secs": 2,
+        "nanos": 190683552
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root": {
+      "commits": 318262,
+      "fragments": 1214,
+      "fragment_bytes": 454823,
+      "fragment_proofs": 1214,
+      "fragment_sigs": 1214,
+      "persisted_bytes": 217520,
+      "rebuilt": 1214,
+      "single_bytes": 503.7243801898721,
+      "single_max": 769,
+      "fork_bytes": 425.0177037758783,
+      "fork_max": 627,
+      "fork_exposed": 270.1752225633096,
+      "verified": 3636,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 236194171
+      },
+      "verify": {
+        "secs": 6,
+        "nanos": 448719550
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root, lag 2": {
+      "commits": 318262,
+      "fragments": 1214,
+      "fragment_bytes": 453159,
+      "fragment_proofs": 1214,
+      "fragment_sigs": 1214,
+      "persisted_bytes": 217520,
+      "rebuilt": 1214,
+      "single_bytes": 563.2156220542462,
+      "single_max": 833,
+      "fork_bytes": 485.2185159504816,
+      "fork_max": 690,
+      "fork_exposed": 270.1752225633096,
+      "verified": 3636,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 195342993
+      },
+      "verify": {
+        "secs": 5,
+        "nanos": 166095517
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root, skew (compact, bag)": {
+      "commits": 318262,
+      "fragments": 1214,
+      "fragment_bytes": 433735,
+      "fragment_proofs": 1214,
+      "fragment_sigs": 1214,
+      "persisted_bytes": 217520,
+      "rebuilt": 1214,
+      "single_bytes": 658.2800355480091,
+      "single_max": 1153,
+      "fork_bytes": 609.348552774814,
+      "fork_max": 1123,
+      "fork_exposed": 270.1752225633096,
+      "verified": 3636,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 152759143
+      },
+      "verify": {
+        "secs": 20,
+        "nanos": 474013440
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root, skew (compact, chained)": {
+      "commits": 318262,
+      "fragments": 1214,
+      "fragment_bytes": 433735,
+      "fragment_proofs": 1214,
+      "fragment_sigs": 1214,
+      "persisted_bytes": 217520,
+      "rebuilt": 1214,
+      "single_bytes": 745.1459085219735,
+      "single_max": 1249,
+      "fork_bytes": 697.3951340453183,
+      "fork_max": 1251,
+      "fork_exposed": 270.1752225633096,
+      "verified": 3636,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 162340464
+      },
+      "verify": {
+        "secs": 20,
+        "nanos": 838700354
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root, skew (plain, bag)": {
+      "commits": 318262,
+      "fragments": 1214,
+      "fragment_bytes": 453063,
+      "fragment_proofs": 1214,
+      "fragment_sigs": 1214,
+      "persisted_bytes": 217520,
+      "rebuilt": 1214,
+      "single_bytes": 674.2851433659133,
+      "single_max": 1185,
+      "fork_bytes": 609.3507047497915,
+      "fork_max": 1123,
+      "fork_exposed": 270.1752225633096,
+      "verified": 3636,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 149044819
+      },
+      "verify": {
+        "secs": 19,
+        "nanos": 87455533
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root, skew (plain, chained)": {
+      "commits": 318262,
+      "fragments": 1214,
+      "fragment_bytes": 453063,
+      "fragment_proofs": 1214,
+      "fragment_sigs": 1214,
+      "persisted_bytes": 217520,
+      "rebuilt": 1214,
+      "single_bytes": 848.0168893138422,
+      "single_max": 1409,
+      "fork_bytes": 785.4438672908001,
+      "fork_max": 1475,
+      "fork_exposed": 270.1752225633096,
+      "verified": 3636,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 145695110
+      },
+      "verify": {
+        "secs": 18,
+        "nanos": 792063985
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "skew, σ per tree (compact)": {
+      "commits": 318262,
+      "fragments": 1214,
+      "fragment_bytes": 997380,
+      "fragment_proofs": 5534,
+      "fragment_sigs": 5534,
+      "persisted_bytes": 549340,
+      "rebuilt": 1214,
+      "single_bytes": 516.8331580741052,
+      "single_max": 995,
+      "fork_bytes": 606.9509196089164,
+      "fork_max": 1062,
+      "fork_exposed": 142.26649731144877,
+      "verified": 8724,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 314310517
+      },
+      "verify": {
+        "secs": 2,
+        "nanos": 260097267
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "skew, σ per tree (plain)": {
+      "commits": 318262,
+      "fragments": 1214,
+      "fragment_bytes": 1016708,
+      "fragment_proofs": 5534,
+      "fragment_sigs": 5534,
+      "persisted_bytes": 549340,
+      "rebuilt": 1214,
+      "single_bytes": 532.8382658920095,
+      "single_max": 995,
+      "fork_bytes": 607.0800136104098,
+      "fork_max": 1062,
+      "fork_exposed": 142.26649731144877,
+      "verified": 8724,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 300884304
+      },
+      "verify": {
+        "secs": 2,
+        "nanos": 120707434
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    }
+  },
+  "12": {
+    "MMR, σ per peak": {
+      "commits": 318262,
+      "fragments": 83,
+      "fragment_bytes": 74174,
+      "fragment_proofs": 525,
+      "fragment_sigs": 525,
+      "persisted_bytes": 53218,
+      "rebuilt": 83,
+      "single_bytes": 482.3013779367868,
+      "single_max": 611,
+      "fork_bytes": 440.08531708720756,
+      "fork_max": 693,
+      "fork_exposed": 2012.703937963947,
+      "verified": 755,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 11637138
+      },
+      "verify": {
+        "secs": 0,
+        "nanos": 910291439
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "alex, no adoption": {
+      "commits": 318262,
+      "fragments": 83,
+      "fragment_bytes": 132200,
+      "fragment_proofs": 1095,
+      "fragment_sigs": 1095,
+      "persisted_bytes": 114975,
+      "rebuilt": 83,
+      "single_bytes": 454.84872868629606,
+      "single_max": 592,
+      "fork_bytes": 1473.8404291819998,
+      "fork_max": 7245,
+      "fork_exposed": 960.2988221468344,
+      "verified": 1695,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 740070511
+      },
+      "verify": {
+        "secs": 0,
+        "nanos": 753730958
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "alex, tiered τ=10": {
+      "commits": 318262,
+      "fragments": 83,
+      "fragment_bytes": 87217,
+      "fragment_proofs": 662,
+      "fragment_sigs": 662,
+      "persisted_bytes": 69510,
+      "rebuilt": 83,
+      "single_bytes": 461.2814319583995,
+      "single_max": 592,
+      "fork_bytes": 641.8213992781808,
+      "fork_max": 1551,
+      "fork_exposed": 1375.3455748577298,
+      "verified": 971,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 1,
+        "nanos": 96202198
+      },
+      "verify": {
+        "secs": 0,
+        "nanos": 985313875
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "hybrid: one log, per-peak σ": {
+      "commits": 318262,
+      "fragments": 83,
+      "fragment_bytes": 72568,
+      "fragment_proofs": 525,
+      "fragment_sigs": 525,
+      "persisted_bytes": 55125,
+      "rebuilt": 83,
+      "single_bytes": 494.25506825289176,
+      "single_max": 624,
+      "fork_bytes": 456.2866977696521,
+      "fork_max": 734,
+      "fork_exposed": 2012.703937963947,
+      "verified": 755,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 1,
+        "nanos": 488366642
+      },
+      "verify": {
+        "secs": 1,
+        "nanos": 105726114
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root": {
+      "commits": 318262,
+      "fragments": 83,
+      "fragment_bytes": 39284,
+      "fragment_proofs": 83,
+      "fragment_sigs": 83,
+      "persisted_bytes": 19680,
+      "rebuilt": 83,
+      "single_bytes": 669.9813058519834,
+      "single_max": 897,
+      "fork_bytes": 548.4979704416869,
+      "fork_max": 739,
+      "fork_exposed": 3422.868308342553,
+      "verified": 249,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 12630124
+      },
+      "verify": {
+        "secs": 1,
+        "nanos": 350350198
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root, lag 2": {
+      "commits": 318262,
+      "fragments": 83,
+      "fragment_bytes": 39284,
+      "fragment_proofs": 83,
+      "fragment_sigs": 83,
+      "persisted_bytes": 19680,
+      "rebuilt": 83,
+      "single_bytes": 733.6445695779154,
+      "single_max": 929,
+      "fork_bytes": 612.1612341676188,
+      "fork_max": 787,
+      "fork_exposed": 3422.868308342553,
+      "verified": 249,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 12462290
+      },
+      "verify": {
+        "secs": 1,
+        "nanos": 511451907
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root, skew (compact, bag)": {
+      "commits": 318262,
+      "fragments": 83,
+      "fragment_bytes": 38164,
+      "fragment_proofs": 83,
+      "fragment_sigs": 83,
+      "persisted_bytes": 19680,
+      "rebuilt": 83,
+      "single_bytes": 952.121295656394,
+      "single_max": 1185,
+      "fork_bytes": 868.4710142565826,
+      "fork_max": 1091,
+      "fork_exposed": 3422.868308342553,
+      "verified": 249,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 11811259
+      },
+      "verify": {
+        "secs": 2,
+        "nanos": 743074904
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root, skew (compact, chained)": {
+      "commits": 318262,
+      "fragments": 83,
+      "fragment_bytes": 38164,
+      "fragment_proofs": 83,
+      "fragment_sigs": 83,
+      "persisted_bytes": 19680,
+      "rebuilt": 83,
+      "single_bytes": 1088.3906463547694,
+      "single_max": 1377,
+      "fork_bytes": 1003.4590914286551,
+      "fork_max": 1315,
+      "fork_exposed": 3422.868308342553,
+      "verified": 249,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 13844765
+      },
+      "verify": {
+        "secs": 2,
+        "nanos": 746307978
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root, skew (plain, bag)": {
+      "commits": 318262,
+      "fragments": 83,
+      "fragment_bytes": 39668,
+      "fragment_proofs": 83,
+      "fragment_sigs": 83,
+      "persisted_bytes": 19680,
+      "rebuilt": 83,
+      "single_bytes": 967.4483349672737,
+      "single_max": 1217,
+      "fork_bytes": 868.4710142565826,
+      "fork_max": 1091,
+      "fork_exposed": 3422.868308342553,
+      "verified": 249,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 13366770
+      },
+      "verify": {
+        "secs": 2,
+        "nanos": 930404769
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "single root, skew (plain, chained)": {
+      "commits": 318262,
+      "fragments": 83,
+      "fragment_bytes": 39668,
+      "fragment_proofs": 83,
+      "fragment_sigs": 83,
+      "persisted_bytes": 19680,
+      "rebuilt": 83,
+      "single_bytes": 1239.9870363640246,
+      "single_max": 1601,
+      "fork_bytes": 1138.4471686007275,
+      "fork_max": 1587,
+      "fork_exposed": 3422.868308342553,
+      "verified": 249,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 14186604
+      },
+      "verify": {
+        "secs": 2,
+        "nanos": 934565877
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "skew, σ per tree (compact)": {
+      "commits": 318262,
+      "fragments": 83,
+      "fragment_bytes": 114069,
+      "fragment_proofs": 539,
+      "fragment_sigs": 539,
+      "persisted_bytes": 54254,
+      "rebuilt": 83,
+      "single_bytes": 761.9955720217035,
+      "single_max": 1059,
+      "fork_bytes": 903.6106524862557,
+      "fork_max": 1524,
+      "fork_exposed": 2015.6557922001455,
+      "verified": 765,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 34395562
+      },
+      "verify": {
+        "secs": 0,
+        "nanos": 973432210
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    },
+    "skew, σ per tree (plain)": {
+      "commits": 318262,
+      "fragments": 83,
+      "fragment_bytes": 115573,
+      "fragment_proofs": 539,
+      "fragment_sigs": 539,
+      "persisted_bytes": 54254,
+      "rebuilt": 83,
+      "single_bytes": 777.3226113325832,
+      "single_max": 1059,
+      "fork_bytes": 903.6106524862557,
+      "fork_max": 1524,
+      "fork_exposed": 2015.6557922001455,
+      "verified": 765,
+      "model_mismatches": 0,
+      "build": {
+        "secs": 0,
+        "nanos": 32796839
+      },
+      "verify": {
+        "secs": 0,
+        "nanos": 885998847
+      },
+      "weight": 0.0,
+      "fork_weight": 0.0
+    }
+  }
+}
