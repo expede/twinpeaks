@@ -1,5 +1,6 @@
 /target
 /lean/.lake
+/compare/target
 /verification/deps/target
 /verification/build
 
