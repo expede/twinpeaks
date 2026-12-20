@@ -542,6 +542,11 @@ resistance, and PRF security of keyed BLAKE3:
   excised leaf is blinded by an independent 128-bit salt whose ancestor seeds
   are erased, AND `unwritten` is collapsed to `0`, hiding both the excised
   digests and the exact pre-fork leaf count `n` within `(2^(H-1), 2^H]`.
+- **Cross-fork secrecy:** Holding every redacted witness for one branch of a
+  fork reveals nothing about the digests of the other branch beyond its shape,
+  even when digests are guessable. This holds in the random-oracle model for
+  keyed BLAKE3: the keys are public constants, so a PRF assumption does not
+  cover the salts. See [`cross-fork-secrecy.md`](cross-fork-secrecy.md).
 - **Warning on unsalted auxiliary host indexes:** Any host Bloom/Fuse filter or
   database index keyed by unsalted digests MUST be rebuilt solely from `D` on a
   redacted fork.
