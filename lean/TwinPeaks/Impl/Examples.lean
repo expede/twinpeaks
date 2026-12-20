@@ -5,7 +5,7 @@
     and power-of-two (8-commit, including 2-leaf adoption) sessions,
   - cross-domain non-replay check,
   - single-signature compaction for non-power-of-two sessions (`compact_single`),
-  - fork redaction coalescing unwritten padding (`unwritten = 0`, hiding exact pre-fork `n`),
+  - fork redaction coalescing unwritten padding (`unwritten = 0`; `n` still leaks, see `CountLeak`),
   - branch-B fork, nested fork, prefix fork, boundary slice + keyless reunification,
   - §7.2 out-of-order fallback (`convertLooseToFallback`), and
   - height-62 sparse proof run-interval slicing (`O(|entries| + |hashes| + height)`, zero OOM!).

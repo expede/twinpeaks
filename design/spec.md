@@ -39,8 +39,8 @@ all `n` leaves written so far. The result:
   any non-empty subset of its leaves in time proportional to the revealed
   entries and proof size (never `O(2^H)`). Excised digests are hidden by
   128-bit salts whose ancestor seeds are erased, and unwritten padding is
-  coalesced into the trailing hidden run (`unwritten = 0`), hiding both the
-  excised digests and the exact pre-fork leaf count `n` within `(2^(H-1), 2^H]`.
+  coalesced into the trailing hidden run (`unwritten = 0`). The pre-fork leaf
+  count `n` is _not_ hidden (section 9).
 - **Concurrency without coordination or persisted writer state.** Several
   processes may sign with the same key at once (browser tabs, workers, or
   restarted servers). Each keeps its own in-memory sequence and shares no
@@ -248,7 +248,8 @@ Binding `D`, `seq_id`, and `H` prevents cross-protocol replay, height
 confusion, subtree substitution, and cross-sequence replay, while **deliberately
 not binding `n`**: when a proof is redacted for a fork, excised commits
 `[r + 1, n)` and unwritten padding `[n, 2^H)` coalesce into a single hidden run
-`[r + 1, 2^H)` (`unwritten = 0`), hiding the exact pre-fork leaf count `n`.
+`[r + 1, 2^H)` (`unwritten = 0`). This removes `n` from the header, but it
+does not hide `n`: see "Leaf count is not hidden" in section 9.
 Domain separation between `K_LEAF` and `K_UNWRITTEN` prevents forging a real
 leaf in `[n, 2^H)` or substituting `UNWRITTEN` for a written leaf.
 
@@ -538,10 +539,17 @@ resistance, and PRF security of keyed BLAKE3:
   `author` signed `(root, seq_id, H)` committing to every revealed digest.
   Distinct domain keys separate `K_LEAF`, `K_NODE`, `K_UNWRITTEN`, `K_SIGN(D)`,
   `K_SEQ`, `K_GGM_L`, and `K_GGM_R`.
-- **Redaction confidentiality & count hiding:** After `redact = true`, every
-  excised leaf is blinded by an independent 128-bit salt whose ancestor seeds
-  are erased, AND `unwritten` is collapsed to `0`, hiding both the excised
-  digests and the exact pre-fork leaf count `n` within `(2^(H-1), 2^H]`.
+- **Redaction confidentiality:** After `redact = true`, every excised leaf is
+  blinded by an independent 128-bit salt whose ancestor seeds are erased, and
+  `unwritten` is collapsed to `0`.
+- **Leaf count is not hidden:** A redacted proof reveals the pre-fork leaf
+  count `n` almost exactly. The hidden run is emitted as one hash per aligned
+  block, and a block that is all padding hashes to the public `UNWRITTEN[h]`.
+  So `n` is hidden only within the block that holds the boundary between
+  written leaves and padding, and `H` always reveals `n ∈ (2^(H-1), 2^H]`.
+  `CountLeak.forks_padding` in `lean/TwinPeaks/Impl/CrossFork.lean` checks a
+  counterexample. TODO(count-hiding): fixed height with per-tree chaff padding;
+  see [`cross-fork-secrecy.md`](cross-fork-secrecy.md#todo-hiding-the-leaf-count).
 - **Cross-fork secrecy:** Holding every redacted witness for one branch of a
   fork reveals nothing about the digests of the other branch beyond its shape,
   even when digests are guessable. This holds in the random-oracle model for

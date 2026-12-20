@@ -3,7 +3,7 @@
   - `O(|entries| + |hashes| + height)` run-interval partitioning (never `O(2^height)`),
   - Step 1 replays `[0, n)` AND `[n, 2^height)` (`UNWRITTEN`) into `feedBlocksTracked`,
   - When `redact = true`, appends `(true, unwritten)` so excised commits and unwritten padding
-    coalesce into one hidden suffix (`unwritten = 0`, hiding pre-fork `n`),
+    coalesce into one hidden suffix (`unwritten = 0`; `n` still leaks, see `CountLeak`),
   - Step 3 hash lookup totality via `slicing_records_maximal_subblock`,
   - Step 4 nested seed-cover lookup totality via `parsed.revealedCover`,
   - `redact = true` seed confinement (`sliceProof_redact_seeds_confined`), and
